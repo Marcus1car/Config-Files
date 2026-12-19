@@ -1,0 +1,65 @@
+# ── tmux auto-start ─────────────────────────────────────────────────────────
+if command -v tmux &>/dev/null && [ -z "$TMUX" ] && [ -z "$HERDR_ENV" ] && [ -z "$INSIDE_EMACS" ] && [ "$TERM_PROGRAM" != "vscode" ]; then
+  tmux new-session
+fi
+
+# Oh My Zsh is installed system-wide on CachyOS (oh-my-zsh-git package).
+export ZSH="/usr/share/oh-my-zsh"
+# User-level custom dir: spaceship theme + symlink to the system zsh-autosuggestions.
+#   git clone --depth=1 https://github.com/spaceship-prompt/spaceship-prompt.git "$ZSH_CUSTOM/themes/spaceship-prompt"
+#   ln -s "$ZSH_CUSTOM/themes/spaceship-prompt/spaceship.zsh-theme" "$ZSH_CUSTOM/themes/spaceship.zsh-theme"
+#   ln -s /usr/share/zsh/plugins/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+ZSH_CUSTOM="$HOME/.local/share/oh-my-zsh-custom"
+
+# Which plugins would you like to load?
+plugins=(git colored-man-pages encode64 zsh-autosuggestions)
+
+ZSH_THEME="spaceship"
+
+# ── spaceship config ─────────────────────────────────────────────────────────
+
+SPACESHIP_PROMPT_ORDER=(
+  user dir git exec_time line_sep
+  exit_code char
+)
+SPACESHIP_CHAR_SYMBOL="» "
+SPACESHIP_DIR_TRUNC=3
+SPACESHIP_GIT_BRANCH_COLOR=075
+SPACESHIP_EXIT_CODE_SHOW=true
+
+source $ZSH/oh-my-zsh.sh
+
+# ── environment ─────────────────────────────────────────────────────────────
+
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.opencode/bin:$PATH"
+export EDITOR="helix"
+export VISUAL="helix"
+
+# ── aliases ──────────────────────────────────────────────────────────────────
+
+alias hx="helix"
+alias treea="tree -a"
+alias ls='ls --color=auto'
+alias ll='ls -lah'
+alias grep='grep --color=auto'
+
+mkcd() { mkdir -p "$1" && cd "$1" }
+
+# Local files go out as file:// URIs: Flatpak apps (Zen) can't read a plain path.
+view() {
+  local f
+  for f in "$@"; do
+    [[ -e $f ]] && f="file://${f:A}"
+    xdg-open "$f"
+  done
+}
+
+# ── history ──────────────────────────────────────────────────────────────────
+
+HISTSIZE=10000
+SAVEHIST=10000
+HISTFILE=~/.zsh_history
+setopt HIST_IGNORE_DUPS
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_SPACE
